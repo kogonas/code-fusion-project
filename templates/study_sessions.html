@@ -7,7 +7,8 @@
 
     <h1>Create Study Session</h1>
 
-    <form>
+    <form method="POST" action="/create_session">
+
         <label>Course:</label><br>
         <input type="text" name="course"><br><br>
 
@@ -18,11 +19,11 @@
         <input type="time" name="time"><br><br>
 
         <label>Availability:</label><br>
-<select name="availability">
-    <option value="morning">Morning</option>
-    <option value="afternoon">Afternoon</option>
-    <option value="evening">Evening</option>
-</select><br><br>
+        <select name="availability">
+            <option value="morning">Morning</option>
+            <option value="afternoon">Afternoon</option>
+            <option value="evening">Evening</option>
+        </select><br><br>
 
         <label>Location:</label><br>
         <input type="text" name="location"><br><br>
@@ -33,33 +34,42 @@
             <option value="no">Not Attending</option>
             <option value="maybe">Maybe</option>
         </select><br><br>
-        
+
         <label>Session Notes:</label><br>
         <textarea name="notes" rows="4" cols="40"></textarea><br><br>
-        
+
         <button type="submit">Create Session</button>
+
     </form>
-    
+
+    <hr>
+
     <h2>Upcoming Sessions</h2>
 
     <ul>
-        <li>CSC 4350 - October 20 - 5:00 PM - Library</li>
-        <li>CSC 3320 - October 22 - 6:00 PM - Student Center</li>
+    {% for session in sessions %}
+        <li>
+            {{ session.course }}
+            -
+            {{ session.date }}
+            -
+            {{ session.time }}
+            -
+            {{ session.location }}
+        </li>
+    {% endfor %}
     </ul>
-    <h2>RSVP Summary</h2>
 
-<p>Attending: 5</p>
-<p>Maybe: 2</p>
-<p>Not Attending: 1</p>
-<h2>Group Messages</h2>
+    <h2>Group Messages</h2>
 
-<textarea rows="4" cols="50" placeholder="Enter message"></textarea><br><br>
+    <textarea rows="4" cols="50" placeholder="Enter message"></textarea><br><br>
 
-<button type="button">Send Message</button>
+    <button type="button">Send Message</button>
 
-<ul>
-    <li>John: Looking forward to the session.</li>
-    <li>Sarah: I will bring the study guide.</li>
-</ul>
+    <ul>
+        <li>John: Looking forward to the session.</li>
+        <li>Sarah: I will bring the study guide.</li>
+    </ul>
+
 </body>
 </html>
