@@ -3,13 +3,15 @@ from flask import Flask, render_template, request
 app = Flask(__name__)
 
 sessions = []
+messages = []
 
 
 @app.route("/")
 def home():
     return render_template(
         "study_sessions.html",
-        sessions=sessions
+        sessions=sessions,
+        messages=messages
     )
 
 
@@ -30,7 +32,25 @@ def create_session():
 
     return render_template(
         "study_sessions.html",
-        sessions=sessions
+        sessions=sessions,
+        messages=messages
+    )
+
+
+@app.route("/send_message", methods=["POST"])
+def send_message():
+
+    message = {
+        "name": request.form.get("name"),
+        "message": request.form.get("message")
+    }
+
+    messages.append(message)
+
+    return render_template(
+        "study_sessions.html",
+        sessions=sessions,
+        messages=messages
     )
 
 
