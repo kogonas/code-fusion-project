@@ -1,5 +1,9 @@
 """Load Member 4 study-space data into MySQL."""
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from member4 import db_connection
 from member4_data import SPACES
 
