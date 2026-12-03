@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Study Groups</h1>
+        <p class="text-muted mb-0">
+            Create, search, join, and manage study groups.
+        </p>
+    </div>
+
+    <a class="btn btn-primary"
+       href="{{ url_for('member2.recommendations') }}">
+        View Recommendations
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h2 class="h4">Find Study Groups</h2>
+
+        <form method="get"
+              action="{{ url_for('member2.study_groups') }}">
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="course">
+                    Search by Course
+                </label>
+
+                <input class="form-control"
+                       id="course"
+                       name="course"
+                       maxlength="30"
+                       value="{{ search_course }}"
+                       placeholder="Example: CSC 4350">
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input"
+                       id="available_only"
+                       name="available_only"
+                       type="checkbox"
+                       value="1"
+                       {% if available_only %}
+                       checked
+                       {% endif %}>
+
+                <label class="form-check-label"
+                       for="available_only">
+                    Show only groups with available space
+                </label>
+            </div>
+
+            <button class="btn btn-primary"
+                    type="submit">
+                Search
+            </button>
+
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('member2.study_groups') }}">
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+<div class="card mb-5">
+    <div class="card-body">
+
+        <h2 class="h4">Create a Study Group</h2>
+
+        <form method="post"
+              action="{{ url_for('member2.study_groups') }}">
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="name">
+                    Group Name
+                </label>
+
+                <input class="form-control"
+                       id="name"
+                       name="name"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="course_code">
+                    Course Code
+                </label>
+
+                <input class="form-control"
+                       id="course_code"
+                       name="course_code"
+                       maxlength="30"
+                       placeholder="Example: CSC 4350"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="description">
+                    Description
+                </label>
+
+                <textarea class="form-control"
+                          id="description"
+                          name="description"
+                          maxlength="1000"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="study_style">
+                    Study Style
+                </label>
+
+                <select class="form-select"
+                        id="study_style"
+                        name="study_style"
+                        required>
+
+                    <option value="">
+                        Select a study style
+                    </option>
+
+                    {% for style in study_styles %}
+
+                    <option value="{{ style }}">
+                        {{ style }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="meeting_format">
+                    Meeting Format
+                </label>
+
+                <select class="form-select"
+                        id="meeting_format"
+                        name="meeting_format"
+                        required>
+
+                    <option value="">
+                        Select a meeting format
+                    </option>
+
+                    {% for meeting_format in meeting_formats %}
+
+                    <option value="{{ meeting_format }}">
+                        {{ meeting_format }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="preferred_group_size">
+                    Preferred Group Size
+                </label>
+
+                <select class="form-select"
+                        id="preferred_group_size"
+                        name="preferred_group_size"
+                        required>
+
+                    <option value="">
+                        Select a group size
+                    </option>
+
+                    {% for size in group_sizes %}
+
+                    <option value="{{ size }}">
+                        {{ size }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="max_capacity">
+                    Maximum Capacity
+                </label>
+
+                <input class="form-control"
+                       id="max_capacity"
+                       name="max_capacity"
+                       type="number"
+                       min="2"
+                       max="50"
+                       value="5"
+                       required>
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="h6">
+                    Group Availability
+                </legend>
+
+                <p class="text-muted">
+                    Select at least one meeting time.
+                </p>
+
+                {% set availability_options = [
+                    "Monday 3-5 PM",
+                    "Tuesday 2-4 PM",
+                    "Wednesday 1-3 PM",
+                    "Thursday 3-5 PM",
+                    "Friday 1-3 PM"
+                ] %}
+
+                {% for option in availability_options %}
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                           id="availability-{{ loop.index }}"
+                           name="availability"
+                           type="checkbox"
+                           value="{{ option }}">
+
+                    <label class="form-check-label"
+                           for="availability-{{ loop.index }}">
+                        {{ option }}
+                    </label>
+                </div>
+
+                {% endfor %}
+
+            </fieldset>
+
+            <button class="btn btn-success"
+                    type="submit">
+                Create Study Group
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<h2 class="h4">Available Study Groups</h2>
+
+{% if groups %}
+
+    {% for group in groups %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start gap-3">
+
+                <div>
+                    <h3 class="h5 mb-1">
+                        {{ group.name }}
+                    </h3>
+
+                    <p class="text-muted mb-2">
+                        {{ group.course_code }}
+                    </p>
+                </div>
+
+                {% if group.has_space %}
+
+                <span class="badge bg-success">
+                    Space Available
+                </span>
+
+                {% else %}
+
+                <span class="badge bg-danger">
+                    Group Full
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <p>
+                {{ group.description or "No description provided." }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Created by:</strong>
+                {{ group.creator_name }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Study style:</strong>
+                {{ group.study_style }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Meeting format:</strong>
+                {{ group.meeting_format }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Preferred group size:</strong>
+                {{ group.preferred_group_size }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Members:</strong>
+                {{ group.member_count }}/{{ group.max_capacity }}
+            </p>
+
+            <div class="mb-3">
+                <strong>Availability:</strong>
+
+                {% if group.availability %}
+
+                    {% for item in group.availability %}
+
+                    <span class="badge bg-secondary me-1 mb-1">
+                        {{ item }}
+                    </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <span class="text-muted">
+                        No availability provided.
+                    </span>
+
+                {% endif %}
+            </div>
+
+            {% if group.current_user_member %}
+
+                {% if group.creator_id == session.get("user_id") %}
+
+                <span class="badge bg-primary">
+                    You Created This Group
+                </span>
+
+                {% else %}
+
+                <form method="post"
+                      action="{{ url_for(
+                          'member2.leave_group',
+                          group_id=group.id
+                      ) }}">
+
+                    <button class="btn btn-outline-danger"
+                            type="submit">
+                        Leave Group
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            {% elif group.has_space %}
+
+            <form method="post"
+                  action="{{ url_for(
+                      'member2.join_group',
+                      group_id=group.id
+                  ) }}">
+
+                <button class="btn btn-outline-success"
+                        type="submit">
+                    Join Group
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary"
+                    type="button"
+                    disabled>
+                Group Full
+            </button>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+<div class="alert alert-info">
+    No study groups match your current search.
+</div>
+
+{% endif %}
+
+<a class="btn btn-outline-secondary"
+   href="{{ url_for('dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}

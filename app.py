@@ -8,11 +8,13 @@ from mysql.connector import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 from member3 import member3_bp
 from member4 import member4_bp
+from member2 import member2_bp
 
 load_dotenv()
 app = Flask(__name__)
 app.register_blueprint(member3_bp)
 app.register_blueprint(member4_bp)
+app.register_blueprint(member2_bp)
 
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-only-change-me')
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax')
