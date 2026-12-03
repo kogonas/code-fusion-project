@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<a class="btn btn-outline-secondary mb-3"
+   href="{{ url_for('member3.study_sessions') }}">
+    Back to Study Sessions
+</a>
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h1 class="h3">Group Messages</h1>
+
+        <h2 class="h5">
+            {{ study_session.course_code }}
+            - {{ study_session.group_name }}
+        </h2>
+
+        <p class="mb-1">
+            <strong>Created by:</strong>
+            {{ study_session.creator_name }}
+        </p>
+
+        <p class="mb-1">
+            <strong>Date:</strong>
+            {{ study_session.meeting_day }},
+            {{ study_session.meeting_date }}
+        </p>
+
+        <p class="mb-1">
+            <strong>Time:</strong>
+            {{ study_session.meeting_time }}
+        </p>
+
+        <p class="mb-0">
+            <strong>Location:</strong>
+            {{ study_session.location }}
+        </p>
+
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h2 class="h4">Send a Message</h2>
+
+        <form method="post"
+              action="{{ url_for(
+                  'member3.session_messages',
+                  study_session_id=study_session.id
+              ) }}">
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="message_text">
+                    Message
+                </label>
+
+                <textarea class="form-control"
+                          id="message_text"
+                          name="message_text"
+                          maxlength="1000"
+                          rows="4"
+                          required></textarea>
+            </div>
+
+            <button class="btn btn-primary"
+                    type="submit">
+                Send Message
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<h2 class="h4">Message History</h2>
+
+{% if messages %}
+
+<div class="list-group mb-4">
+
+    {% for message in messages %}
+
+    <div class="list-group-item">
+
+        <div class="d-flex justify-content-between gap-3">
+
+            <strong>
+                {{ message.sender_name }}
+            </strong>
+
+            <small class="text-muted">
+                {{ message.created_at }}
+            </small>
+
+        </div>
+
+        <p class="mb-0 mt-2">
+            {{ message.message_text }}
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    No messages have been sent for this session yet.
+</div>
+
+{% endif %}
+
+<a class="btn btn-outline-secondary"
+   href="{{ url_for('member3.study_sessions') }}">
+    Back to Study Sessions
+</a>
+
+{% endblock %}

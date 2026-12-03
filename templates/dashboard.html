@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Welcome, {{ name }}!</h1>
+
+<p>
+    Manage your account and study information below.
+</p>
+
+<div class="list-group mb-4">
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('profile') }}">
+        Edit My Profile
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('courses') }}">
+        My Courses
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('preferences') }}">
+        Study Preferences
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('availability') }}">
+        Weekly Availability
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('member2.study_groups') }}">
+        Study Groups
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('member2.recommendations') }}">
+        Group Recommendations
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('member3.study_sessions') }}">
+        Study Sessions and Messaging
+    </a>
+
+    <a class="list-group-item list-group-item-action"
+       href="{{ url_for('member4.study_spaces') }}">
+        Study Spaces, Ratings, and Reviews
+    </a>
+
+</div>
+
+<form method="post"
+      action="{{ url_for('logout') }}">
+
+    <button class="btn btn-outline-danger"
+            type="submit">
+        Log Out
+    </button>
+
+</form>
+
+{% endblock %}

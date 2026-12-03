@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Study Spaces</h1>
+        <p class="text-muted mb-0">
+            Search and filter campus and nearby study locations.
+        </p>
+    </div>
+
+    {% if is_admin %}
+    <a class="btn btn-outline-danger"
+       href="{{ url_for('member4.study_space_admin') }}">
+        Review Reports
+    </a>
+    {% endif %}
+</div>
+
+<form method="get"
+      action="{{ url_for('member4.study_spaces') }}"
+      class="card card-body mb-4">
+
+    <div class="mb-3">
+        <label class="form-label"
+               for="q">
+            Search
+        </label>
+
+        <input class="form-control"
+               id="q"
+               name="q"
+               type="search"
+               value="{{ search_term }}"
+               placeholder="Search by name, location, type, or feature">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label"
+               for="sort">
+            Sort
+        </label>
+
+        <select class="form-select"
+                id="sort"
+                name="sort">
+
+            <option value="rating"
+                {% if sort == "rating" %}selected{% endif %}>
+                Highest Rated
+            </option>
+
+            <option value="name"
+                {% if sort == "name" %}selected{% endif %}>
+                Name
+            </option>
+
+            <option value="reviews"
+                {% if sort == "reviews" %}selected{% endif %}>
+                Most Reviewed
+            </option>
+
+        </select>
+    </div>
+
+    <fieldset class="mb-3">
+        <legend class="h6">
+            Filters
+        </legend>
+
+        <div class="row">
+
+            {% for key, label in flags.items() %}
+
+            <div class="col-sm-6 mb-2">
+                <div class="form-check">
+
+                    <input class="form-check-input"
+                           id="filter-{{ key }}"
+                           name="{{ key }}"
+                           type="checkbox"
+                           value="1"
+                           {% if key in selected_flags %}
+                           checked
+                           {% endif %}>
+
+                    <label class="form-check-label"
+                           for="filter-{{ key }}">
+                        {{ label }}
+                    </label>
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </fieldset>
+
+    <div>
+        <button class="btn btn-primary"
+                type="submit">
+            Apply Search and Filters
+        </button>
+
+        <a class="btn btn-outline-secondary"
+           href="{{ url_for('member4.study_spaces') }}">
+            Clear
+        </a>
+    </div>
+
+</form>
+
+<p>
+    <strong>{{ spaces|length }}</strong>
+    study space{% if spaces|length != 1 %}s{% endif %} found.
+</p>
+
+{% if spaces %}
+
+<div class="row">
+
+    {% for space in spaces %}
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <h2 class="h5">
+                    {{ space.name }}
+                </h2>
+
+                <p class="text-muted">
+                    {{ space.kind }} · {{ space.location }}
+                </p>
+
+                <p>
+                    {{ space.blurb }}
+                </p>
+
+                <p class="mb-2">
+                    <strong>Rating:</strong>
+
+                    {% if space.review_count %}
+                        {{ "%.1f"|format(space.average_rating) }}/5
+                        from {{ space.review_count }}
+                        review{% if space.review_count != 1 %}s{% endif %}
+                    {% else %}
+                        No reviews yet
+                    {% endif %}
+                </p>
+
+                <div class="mb-3">
+
+                    {% for key, label in flags.items() %}
+
+                        {% if space[key] %}
+
+                        <span class="badge bg-primary me-1 mb-1">
+                            {{ label }}
+                        </span>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+                <a class="btn btn-outline-primary"
+                   href="{{ url_for(
+                       'member4.study_space_detail',
+                       space_id=space.id
+                   ) }}">
+                    View Details and Reviews
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    No study spaces match your search and filters.
+</div>
+
+{% endif %}
+
+<a class="btn btn-outline-secondary"
+   href="{{ url_for('dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}
