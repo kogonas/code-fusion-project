@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Study Space Administration</h1>
+        <p class="text-muted mb-0">
+            Review reports and manage suspended users.
+        </p>
+    </div>
+
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('member4.study_spaces') }}">
+        Back to Study Spaces
+    </a>
+</div>
+
+<h2 class="h4">Open Review Reports</h2>
+
+{% if reports %}
+
+    {% for report in reports %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <h3 class="h5">
+                {{ report.space_name }}
+            </h3>
+
+            <p class="mb-1">
+                <strong>Review author:</strong>
+                {{ report.author }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Rating:</strong>
+                {{ report.rating }}/5
+            </p>
+
+            <p class="mb-1">
+                <strong>Review:</strong>
+                {{ report.text }}
+            </p>
+
+            <p class="mb-3">
+                <strong>Report reason:</strong>
+                {{ report.reason }}
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <form method="post"
+                      action="{{ url_for(
+                          'member4.moderate_report',
+                          report_id=report.id,
+                          action='dismiss'
+                      ) }}">
+
+                    <button class="btn btn-outline-secondary"
+                            type="submit">
+                        Dismiss Report
+                    </button>
+
+                </form>
+
+                <form method="post"
+                      action="{{ url_for(
+                          'member4.moderate_report',
+                          report_id=report.id,
+                          action='remove'
+                      ) }}">
+
+                    <button class="btn btn-danger"
+                            type="submit">
+                        Remove Review
+                    </button>
+
+                </form>
+
+            </div>
+
+            <hr>
+
+            <form method="post"
+                  action="{{ url_for(
+                      'member4.suspend_user'
+                  ) }}">
+
+                <input name="user_id"
+                       type="hidden"
+                       value="{{ report.review_author_id }}">
+
+                <div class="input-group">
+                    <input class="form-control"
+                           name="reason"
+                           maxlength="500"
+                           placeholder="Reason for suspending this user"
+                           required>
+
+                    <button class="btn btn-outline-danger"
+                            type="submit">
+                        Suspend Review Author
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+<div class="alert alert-success">
+    There are no open review reports.
+</div>
+
+{% endif %}
+
+<hr class="my-5">
+
+<h2 class="h4">Suspended Users</h2>
+
+{% if suspended_users %}
+
+<div class="list-group">
+
+    {% for user in suspended_users %}
+
+    <div class="list-group-item">
+
+        <div class="d-flex justify-content-between align-items-start gap-3">
+
+            <div>
+                <strong>{{ user.name }}</strong>
+                <div>{{ user.email }}</div>
+
+                <p class="mb-1 mt-2">
+                    <strong>Reason:</strong>
+                    {{ user.reason }}
+                </p>
+
+                <small class="text-muted">
+                    Suspended: {{ user.suspended_at }}
+                </small>
+            </div>
+
+            <form method="post"
+                  action="{{ url_for(
+                      'member4.unsuspend_user'
+                  ) }}">
+
+                <input name="user_id"
+                       type="hidden"
+                       value="{{ user.user_id }}">
+
+                <button class="btn btn-outline-success"
+                        type="submit">
+                    Restore User
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    There are no suspended users.
+</div>
+
+{% endif %}
+
+{% endblock %}
