@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Study Sessions</h1>
+        <p class="text-muted mb-0">
+            Schedule sessions for your study groups and manage RSVPs.
+        </p>
+    </div>
+
+    <a class="btn btn-outline-primary"
+       href="{{ url_for('member2.study_groups') }}">
+        Manage Study Groups
+    </a>
+</div>
+
+{% if user_groups %}
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h2 class="h4">Create a Study Session</h2>
+
+        <form method="post"
+              action="{{ url_for('member3.study_sessions') }}">
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="group_id">
+                    Study Group
+                </label>
+
+                <select class="form-select"
+                        id="group_id"
+                        name="group_id"
+                        required>
+
+                    <option value="">
+                        Select one of your study groups
+                    </option>
+
+                    {% for group in user_groups %}
+
+                    <option value="{{ group.id }}">
+                        {{ group.course_code }} - {{ group.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="course_code">
+                    Course
+                </label>
+
+                <input class="form-control"
+                       id="course_code"
+                       name="course_code"
+                       maxlength="30"
+                       placeholder="Example: CSC 4350"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="meeting_day">
+                    Day
+                </label>
+
+                <select class="form-select"
+                        id="meeting_day"
+                        name="meeting_day"
+                        required>
+
+                    {% for day in days %}
+
+                    <option value="{{ day }}">
+                        {{ day }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="meeting_date">
+                    Date
+                </label>
+
+                <input class="form-control"
+                       id="meeting_date"
+                       name="meeting_date"
+                       type="date"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="meeting_time">
+                    Time
+                </label>
+
+                <input class="form-control"
+                       id="meeting_time"
+                       name="meeting_time"
+                       type="time"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="location">
+                    Location
+                </label>
+
+                <input class="form-control"
+                       id="location"
+                       name="location"
+                       maxlength="255"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="notes">
+                    Session Notes
+                </label>
+
+                <textarea class="form-control"
+                          id="notes"
+                          name="notes"
+                          maxlength="1000"
+                          rows="3"></textarea>
+            </div>
+
+            <button class="btn btn-primary"
+                    type="submit">
+                Create Session
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+{% else %}
+
+<div class="alert alert-warning">
+    You must create or join a study group before scheduling a
+    study session.
+
+    <a class="alert-link"
+       href="{{ url_for('member2.study_groups') }}">
+        Go to Study Groups
+    </a>
+</div>
+
+{% endif %}
+
+<h2 class="h4">Upcoming Sessions for My Groups</h2>
+
+{% if sessions %}
+
+    {% for item in sessions %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start gap-3">
+
+                <div>
+                    <h3 class="h5 mb-1">
+                        {{ item.course_code }}
+                    </h3>
+
+                    <p class="text-muted">
+                        {{ item.group_name }}
+                    </p>
+                </div>
+
+                {% if item.availability_score == 100 %}
+
+                <span class="badge bg-success">
+                    Matches Your Availability
+                </span>
+
+                {% else %}
+
+                <span class="badge bg-secondary">
+                    No Availability Match
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <p class="mb-1">
+                <strong>Created by:</strong>
+                {{ item.creator_name }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Date:</strong>
+                {{ item.meeting_day }},
+                {{ item.meeting_date }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Time:</strong>
+                {{ item.meeting_time }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Location:</strong>
+                {{ item.location }}
+            </p>
+
+            <p class="mb-3">
+                <strong>Notes:</strong>
+                {{ item.notes or "No notes provided." }}
+            </p>
+
+            <div class="mb-3">
+                <span class="badge bg-success me-1">
+                    Attending:
+                    {{ item.attending_count }}
+                </span>
+
+                <span class="badge bg-warning text-dark me-1">
+                    Maybe:
+                    {{ item.maybe_count }}
+                </span>
+
+                <span class="badge bg-secondary">
+                    Not Attending:
+                    {{ item.not_attending_count }}
+                </span>
+            </div>
+
+            <form class="row g-2 mb-3"
+                  method="post"
+                  action="{{ url_for(
+                      'member3.submit_rsvp',
+                      study_session_id=item.id
+                  ) }}">
+
+                <div class="col-sm-8">
+                    <label class="visually-hidden"
+                           for="rsvp-{{ item.id }}">
+                        RSVP Status
+                    </label>
+
+                    <select class="form-select"
+                            id="rsvp-{{ item.id }}"
+                            name="status"
+                            required>
+
+                        {% for status in rsvp_statuses %}
+
+                        <option value="{{ status }}"
+                            {% if item.current_user_rsvp == status %}
+                            selected
+                            {% endif %}>
+
+                            {{ status }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-sm-4">
+                    <button class="btn btn-outline-primary w-100"
+                            type="submit">
+                        Save RSVP
+                    </button>
+                </div>
+
+            </form>
+
+            <a class="btn btn-primary"
+               href="{{ url_for(
+                   'member3.session_messages',
+                   study_session_id=item.id
+               ) }}">
+                Open Group Messages
+            </a>
+
+        </div>
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+<div class="alert alert-info">
+    There are no upcoming sessions for your study groups.
+</div>
+
+{% endif %}
+
+<a class="btn btn-outline-secondary"
+   href="{{ url_for('dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}

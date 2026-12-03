@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Study Group Recommendations</h1>
+
+        <p class="text-muted mb-0">
+            Groups are ranked using your courses, preferences,
+            and saved availability.
+        </p>
+    </div>
+
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('member2.study_groups') }}">
+        Back to Study Groups
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h2 class="h4">Filter Recommendations</h2>
+
+        <form method="get"
+              action="{{ url_for('member2.recommendations') }}">
+
+            <div class="mb-3">
+                <label class="form-label"
+                       for="course">
+                    Course
+                </label>
+
+                <select class="form-select"
+                        id="course"
+                        name="course">
+
+                    <option value="">
+                        All My Courses
+                    </option>
+
+                    {% for course in student_courses %}
+
+                    <option value="{{ course }}"
+                        {% if search_course == course %}
+                        selected
+                        {% endif %}>
+
+                        {{ course }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button class="btn btn-primary"
+                    type="submit">
+                Apply Filter
+            </button>
+
+            <a class="btn btn-outline-secondary"
+               href="{{ url_for('member2.recommendations') }}">
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+{% if not student_courses %}
+
+<div class="alert alert-warning">
+    Add at least one course under My Courses before viewing
+    recommendations.
+</div>
+
+{% elif recommendations %}
+
+    {% for group in recommendations %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start gap-3">
+
+                <div>
+                    <h2 class="h5 mb-1">
+                        {{ group.name }}
+                    </h2>
+
+                    <p class="text-muted">
+                        {{ group.course_code }}
+                    </p>
+                </div>
+
+                <span class="badge
+                    {% if group.compatibility_score >= 80 %}
+                        bg-success
+                    {% elif group.compatibility_score >= 60 %}
+                        bg-warning text-dark
+                    {% else %}
+                        bg-secondary
+                    {% endif %}
+                    fs-6">
+
+                    {{ group.compatibility_score }}% Match
+
+                </span>
+
+            </div>
+
+            <p>
+                {{ group.description or "No description provided." }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Created by:</strong>
+                {{ group.creator_name }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Study style:</strong>
+                {{ group.study_style }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Meeting format:</strong>
+                {{ group.meeting_format }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Preferred group size:</strong>
+                {{ group.preferred_group_size }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Members:</strong>
+                {{ group.member_count }}/{{ group.max_capacity }}
+            </p>
+
+            <div class="mb-3">
+                <strong>Availability:</strong>
+
+                {% if group.availability %}
+
+                    {% for item in group.availability %}
+
+                    <span class="badge bg-secondary me-1 mb-1">
+                        {{ item }}
+                    </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <span class="text-muted">
+                        No availability provided.
+                    </span>
+
+                {% endif %}
+            </div>
+
+            {% if group.current_response %}
+
+            <p>
+                <strong>Your response:</strong>
+                {{ group.current_response }}
+            </p>
+
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <form method="post"
+                      action="{{ url_for(
+                          'member2.recommendation_response',
+                          group_id=group.id
+                      ) }}">
+
+                    <input name="response"
+                           type="hidden"
+                           value="Interested">
+
+                    <button class="btn btn-success"
+                            type="submit">
+                        Interested
+                    </button>
+
+                </form>
+
+                <form method="post"
+                      action="{{ url_for(
+                          'member2.recommendation_response',
+                          group_id=group.id
+                      ) }}">
+
+                    <input name="response"
+                           type="hidden"
+                           value="Pass">
+
+                    <button class="btn btn-outline-secondary"
+                            type="submit">
+                        Pass
+                    </button>
+
+                </form>
+
+                {% if group.current_user_member %}
+
+                <span class="badge bg-primary align-self-center">
+                    Already a Member
+                </span>
+
+                {% elif group.has_space %}
+
+                <form method="post"
+                      action="{{ url_for(
+                          'member2.join_group',
+                          group_id=group.id
+                      ) }}">
+
+                    <button class="btn btn-outline-primary"
+                            type="submit">
+                        Join Group
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <button class="btn btn-outline-secondary"
+                        type="button"
+                        disabled>
+                    Group Full
+                </button>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+<div class="alert alert-info">
+    No study-group recommendations were found for your courses.
+</div>
+
+{% endif %}
+
+<a class="btn btn-outline-secondary"
+   href="{{ url_for('dashboard') }}">
+    Back to Dashboard
+</a>
+
+{% endblock %}
